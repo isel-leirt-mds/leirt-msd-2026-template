@@ -44,7 +44,6 @@ import static pt.isel.mpd.utils.resources.BuildUtils.TO_COMPLETE;
 
 public class LastfmWebApiAsync {
     
-    public static final int PAGE_SIZE = 30;
     
     private static String LASTFM_API_KEY = getApiKeyFromResources();
     

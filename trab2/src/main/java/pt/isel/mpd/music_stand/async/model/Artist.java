@@ -69,10 +69,6 @@ public class Artist {
         return null;
     }
 
-    public CompletableFuture<Stream<Track>> getTracks() {
-        TO_COMPLETE("getTracks");
-        return null;
-    }
 
     public CompletableFuture<ArtistDetail> getDetail() {
         TO_COMPLETE("getDetail");

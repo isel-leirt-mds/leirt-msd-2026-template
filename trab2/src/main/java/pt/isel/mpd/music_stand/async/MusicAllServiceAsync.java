@@ -22,13 +22,26 @@ public class MusicAllServiceAsync {
     public MusicAllServiceAsync() {
         this(new LastfmWebApiAsync(new HttpAsyncRequest()));
     }
-    
-    
+
+    /**
+     * Todas as páginas deverão ser obtidas em paralelo
+     * usando as  thenCombine ou  allOf dos CompletableFuture
+     * @param name   nome dos artistas a pesquisar
+     * @param nPages total de páginas a obter
+     * @return
+     */
     public CompletableFuture<Stream<Artist>> searchArtist(String name, int nPages) {
         TODO("searchArtist");
         return CompletableFuture.completedFuture(Stream.empty());
     }
-    
+
+    /**
+     * Todas as páginas deverão ser obtidas em paralelo
+     * usando as  thenCombine ou  allOf dos CompletableFuture
+     * @param name   nome dos albums a pesquisar
+     * @param nPages total de páginas a obter
+     * @return
+     */
     public CompletableFuture<Stream<Album>> getAlbums(String name, int nPages) {
         TODO("getAlbums");
         return CompletableFuture.completedFuture(Stream.empty());

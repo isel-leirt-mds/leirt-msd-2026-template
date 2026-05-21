@@ -39,9 +39,13 @@ public class Artist {
     final String name;
     final int listeners;
     final String mbid;
+    // MORE FIELDS ARE NEEDED!
 
-
-    public Artist(String name, int listeners, String mbid) {
+    public Artist(String name,
+                  int listeners,
+                  String mbid
+                  // MORE PARAMETERS ARE NEEDED!
+    ) {
         this.name = name;
         this.listeners = listeners;
         this.mbid = mbid;

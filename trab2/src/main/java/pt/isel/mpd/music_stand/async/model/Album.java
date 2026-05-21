@@ -44,12 +44,13 @@ public class Album {
 
     public Album(String name,  String mbid,
                   int playCount, int listeners,
+                  // TO CHANGE THIS PARAMETER!
                   Supplier<Stream<Track>> tracks) {
         this.name = name;
-       
+        this.playCount = playCount;
+        this.listeners = listeners;
         this.mbid = mbid;
         TO_COMPLETE("Album Tracks");
-
     }
 
     public String getName() {

@@ -1,0 +1,26 @@
+package pt.isel.mpd.music_stand.async.model;
+
+import java.util.stream.Stream;
+
+import static pt.isel.mpd.utils.resources.BuildUtils.TODO;
+import static pt.isel.mpd.utils.resources.BuildUtils.TO_COMPLETE;
+
+public class CountryTop {
+    private final String countryName;
+
+    public CountryTop(String countryName ) {
+        this.countryName = countryName;
+        TO_COMPLETE("top tracks missed");
+    }
+
+
+
+    public String getCountryName() {
+        return countryName;
+    }
+
+    public Stream<TopTrack> getTracks() {
+        TODO("getTracks");
+        return null;
+    }
+}

@@ -2,11 +2,11 @@
 'https://plantuml.com/class-diagram
 
 class MaestroService {
-    +searchArtist(name:String , maxArtists: int):Iterable<Artist>
-    +getAlbums(artistMbid: String): Iterable<Album>
+    +searchArtist(name:String , maxArtists: int):Stream<Artist>
+    +getAlbums(artistMbid: String): Stream<Album>
     +getArtistDetail(artistMbid: String ): ArtistDetail
-    +getAlbumTracks(albumMbid: String ) : Iterable<Track>
-    +getTracks(artistMbid: String ): Iterable<Track>
+    +getAlbumTracks(albumMbid: String ) : Stream<Track>
+    +getTracks(artistMbid: String ): Stream<Track>
     +getCountryTop(String country, int limit) : CountryTop
 }
 

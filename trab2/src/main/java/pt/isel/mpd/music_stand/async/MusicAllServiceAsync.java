@@ -38,11 +38,11 @@ public class MusicAllServiceAsync {
     /**
      * Todas as páginas deverão ser obtidas em paralelo
      * usando as  thenCombine ou  allOf dos CompletableFuture
-     * @param name   nome dos albums a pesquisar
+     * @param artistMbid   id do artista cujos albums se pretendem obter
      * @param nPages total de páginas a obter
      * @return
      */
-    public CompletableFuture<Stream<Album>> getAlbums(String name, int nPages) {
+    public CompletableFuture<Stream<Album>> getAlbums(String artistMbid, int nPages) {
         TODO("getAlbums");
         return CompletableFuture.completedFuture(Stream.empty());
     }

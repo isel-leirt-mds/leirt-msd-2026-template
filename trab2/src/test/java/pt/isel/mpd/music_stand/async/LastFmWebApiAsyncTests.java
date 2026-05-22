@@ -31,34 +31,79 @@
 package pt.isel.mpd.music_stand.async;
 
 
+import org.junit.jupiter.api.Test;
 import pt.isel.mpd.music_stand.async.dto.AlbumDto;
 import pt.isel.mpd.music_stand.async.dto.ArtistDto;
 import pt.isel.mpd.music_stand.async.dto.TrackDto;
+import pt.isel.mpd.music_stand.async.utils.requests.CountAsyncRequest;
 import pt.isel.mpd.music_stand.async.utils.requests.HttpAsyncRequest;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.stream.Stream;
 
+import static java.lang.IO.println;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-public class LastfmWebApiAsyncTests {
+public class LastFmWebApiAsyncTests {
 
 
     @Test
     public void searchForArtistsNamedDavid(){
-        LastfmWebApiAsync api = new LastfmWebApiAsync(new HttpAsyncRequest());
-        List<ArtistDto> artists = api.searchArtist("david", 1).join();
-        assertTrue(artists.size() > 0, "list must not be empty");
+        var countReq = new CountAsyncRequest(new HttpAsyncRequest());
+        LastFmWebApiAsync api = new LastFmWebApiAsync(countReq);
+        var artists =
+                api.searchArtist("David+Bowie", 1)
+                .thenCombine(api.searchArtist("David+Bowie", 2),
+                        (l1,l2) -> Stream.concat(l1.stream(),l2.stream()).toList())
+                .join();
+
+        assertEquals(2, countReq.getCount() );
+        assertTrue(artists.size() == 17 || artists.size() == 18);
         String name = artists.get(0).getName();
         assertEquals("David Bowie", name);
     }
 
+    @Test
+    public void stingAndFerryArtistDetails(){
+        var countReq = new CountAsyncRequest(new HttpAsyncRequest());
+        LastFmWebApiAsync api = new LastFmWebApiAsync(countReq);
+        var davidBowieMbid = "5441c29d-3602-4898-b1a1-b77fa23b8e50";
+        var stingMBid = "7944ed53-2a58-4035-9b93-140a71e41c34";
+        var details =
+                api.getArtistDetail(stingMBid)
+                .thenCombine(  api.getArtistDetail(davidBowieMbid), (a1,a2) -> List.of(a1,a2))
+                .join();
+        var allTags =
+                Stream.concat(
+                        details.get(0).getGenres().stream(),
+                        details.get(1).getGenres().stream()
+                )
+                .distinct()
+                .toList();
+        assertEquals(2, details.size());
+        assertEquals(2, countReq.getCount());
+        var expected = List.of("rock", "pop", "classic rock", "british",
+                "singer-songwriter", "glam rock", "80s", "alternative");
+        assertEquals(expected, allTags);
+        println(allTags);
+    }
 
     @Test
+    public void getRosaliaAndTravisScottAlbumTracks() {
+        var albumMbid = "bff81614-33ee-4205-ab1b-f5c6e917f07f";
+        var countrequest = new CountAsyncRequest(new HttpAsyncRequest());
+        var api = new LastFmWebApiAsync(countrequest);
+
+        var albumTracks =  api.getAlbumTracks(albumMbid).join();
+        assertEquals(2, countrequest.getCount());
+        assertEquals(1, albumTracks.size());
+        albumTracks.forEach(IO::println);
+    }
+
     public void getTopAlbumsFromMuse(){
-        LastfmWebApiAsync api = new LastfmWebApiAsync(new HttpAsyncRequest());
+        LastFmWebApiAsync api = new LastFmWebApiAsync(new HttpAsyncRequest());
         List<ArtistDto> artists = api.searchArtist("muse", 1).join();
         assertTrue(artists.size() > 0, "list must not be empty");
         String mbid = artists.get(0).getMbid();
@@ -69,7 +114,7 @@ public class LastfmWebApiAsyncTests {
     
     @Test
     public void getStarlightFromBlackHolesAlbumOfMuse(){
-        LastfmWebApiAsync api = new LastfmWebApiAsync(new HttpAsyncRequest());
+        LastFmWebApiAsync api = new LastFmWebApiAsync(new HttpAsyncRequest());
         List<ArtistDto> artists = api.searchArtist("muse", 1).join();
         assertTrue(artists.size() > 0, "list must not be empty");
         String mbid = artists.get(0).getMbid();

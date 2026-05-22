@@ -5,18 +5,23 @@ import java.util.List;
 import static pt.isel.mpd.utils.resources.PrintUtils.EOL;
 
 public class ArtistDetail {
+    private  String artistMbid;
+
     private  List<String> similarArtists;
     private  List<String> genres;
     private  String bio;
 
-    public ArtistDetail(List<String> similarArtists,
+    public ArtistDetail(String artistMBid,
+                        List<String> similarArtists,
                         List<String> genres,
                         String bio) {
+        this.artistMbid = artistMBid;
         this.bio = bio;
         this.similarArtists = similarArtists;
         this.genres = genres;
     }
 
+    public String getArtistMBid() { return artistMbid; }
     public List<String> getSimilarArtists() {
         return similarArtists;
     }

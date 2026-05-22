@@ -64,7 +64,7 @@ public class Artist {
         return mbid;
     }
 
-    public CompletableFuture<Stream<Album>> getAlbums() {
+    public CompletableFuture<Stream<Album>> getAlbums(int nPages) {
         TO_COMPLETE("getAlbums");
         return null;
     }

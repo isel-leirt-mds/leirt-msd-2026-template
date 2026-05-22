@@ -42,7 +42,7 @@ import java.util.concurrent.CompletableFuture;
 import static pt.isel.mpd.utils.resources.BuildUtils.TO_COMPLETE;
 
 
-public class LastfmWebApiAsync {
+public class LastFmWebApiAsync {
 
     
     private static String LASTFM_API_KEY = getApiKeyFromResources();
@@ -85,7 +85,7 @@ public class LastfmWebApiAsync {
     }
 
 
-    public LastfmWebApiAsync(AsyncRequest request) {
+    public LastFmWebApiAsync(AsyncRequest request) {
         this.request = request;
         this.gson = new Gson();
     }

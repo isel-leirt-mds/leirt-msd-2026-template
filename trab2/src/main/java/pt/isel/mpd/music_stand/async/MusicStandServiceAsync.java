@@ -11,16 +11,16 @@ import java.util.stream.Stream;
 import static pt.isel.mpd.utils.resources.BuildUtils.TODO;
 
 
-public class MusicAllServiceAsync {
+public class MusicStandServiceAsync {
     
-    final LastfmWebApiAsync api;
+    final LastFmWebApiAsync api;
     
-    public MusicAllServiceAsync(LastfmWebApiAsync api) {
+    public MusicStandServiceAsync(LastFmWebApiAsync api) {
         this.api = api;
     }
     
-    public MusicAllServiceAsync() {
-        this(new LastfmWebApiAsync(new HttpAsyncRequest()));
+    public MusicStandServiceAsync() {
+        this(new LastFmWebApiAsync(new HttpAsyncRequest()));
     }
 
     /**

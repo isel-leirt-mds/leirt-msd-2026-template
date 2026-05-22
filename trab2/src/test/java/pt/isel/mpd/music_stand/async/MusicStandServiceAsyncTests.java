@@ -30,24 +30,25 @@
 
 package pt.isel.mpd.music_stand.async;
 
-import pt.isel.mpd.music_stand.async.model.Album;
-import pt.isel.mpd.music_stand.async.model.Artist;
-import pt.isel.mpd.music_stand.async.model.Track;
-import pt.isel.mpd.music_stand.async.utils.requests.CountAsyncRequest;
-import pt.isel.mpd.music_stand.async.utils.requests.HttpAsyncRequest;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pt.isel.mpd.music_stand.async.model.Album;
+import pt.isel.mpd.music_stand.async.model.Artist;
+import pt.isel.mpd.music_stand.async.utils.requests.CountAsyncRequest;
+import pt.isel.mpd.music_stand.async.utils.requests.HttpAsyncRequest;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static pt.isel.mpd.music_stand.async.utils.ListUtils.concat;
 
-public class MusicAllServiceAsyncTests {
+public class MusicStandServiceAsyncTests {
     private static Logger logger =
-        LoggerFactory.getLogger(MusicAllServiceAsyncTests.class);
+        LoggerFactory.getLogger(MusicStandServiceAsyncTests.class);
     
     
     private <T> Optional<T> lastOf(Stream<T> stream) {
@@ -58,22 +59,22 @@ public class MusicAllServiceAsyncTests {
     public void search_David_Bowie_and_count_albums() {
         
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         var artistName = "David Bowie";
         
         logger.info("start search_David_Bowie_and_count_albums");
-        Artist davidBowie =  service.searchArtist("david", 1)
+        Artist davidBowie =  service.searchArtist("david", 4)
                             .thenApply(artists ->
                                    artists.dropWhile(a -> !a.getName().equalsIgnoreCase(artistName))
                                           .findFirst()
                             ).join().or(() -> fail(artistName + " not found!")).get();
         
-        assertEquals(2, countRequest.getCount());
+        assertEquals(4, countRequest.getCount());
         
         assertEquals("David Bowie", davidBowie.getName());
-        List<Album> albums = davidBowie.getAlbums().join().toList();
-        assertEquals(174, albums.size());
-        assertEquals(46, countRequest.getCount());
+        List<Album> albums = davidBowie.getAlbums(2).join().toList();
+        assertEquals(45, albums.size());
+        assertEquals(6, countRequest.getCount());
         logger.info("end search_David_Bowie_and_count_albums");
     }
     
@@ -81,36 +82,36 @@ public class MusicAllServiceAsyncTests {
     @Test
     public void search_ColdPlay_and_count_all_results() {
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         var artistName = "cold";
         
         Artist  cold  = service.searchArtist(artistName, 2)
                                .thenApply(artists -> artists.skip(1).findFirst())
                                .join().or(() -> fail(artistName + " not found!")).get();
         
-        assertEquals("Cold War Kids", cold.getName());
+        assertEquals("Cold Hart", cold.getName());
         assertEquals(2, countRequest.getCount());
     }
     
     @Test
     public void searchHiperAndDavidAndCountAllResultsInParalellTest() {
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         
         logger.info("start searchHiperAndDavidAndCountAllResultsInParalellTest");
         long startTime = System.currentTimeMillis();
         CompletableFuture<Stream<Artist>> artistsHiperFut =
-            service.searchArtist("hiper", 3);
+            service.searchArtist("hiper", 2);
         CompletableFuture<Stream<Artist>> artistsDavidFut =
-            service.searchArtist("david", 4);
+            service.searchArtist("david", 2);
         
-        assertEquals(6, artistsHiperFut.join().count());
+        assertEquals(25, artistsHiperFut.join().count());
         
         Artist last = lastOf(artistsDavidFut.join()).get();
-        assertEquals("David Gravell", last.getName());
-        assertEquals(8, countRequest.getCount());
+        assertEquals("David Löhlein", last.getName());
+        assertEquals(4, countRequest.getCount());
         var endTime = System.currentTimeMillis();
-        assertTrue((endTime - startTime) < 1500);
+        assertTrue((endTime - startTime) < 1000);
         logger.info("end searchHiperAndDavidAndCountAllResultsInParalellTest");
     }
     
@@ -118,20 +119,20 @@ public class MusicAllServiceAsyncTests {
     @Test
     public void getFirstAlbumOfMuse() {
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         var artistName = "muse";
         
-        var muse = service.searchArtist(artistName, 1)
+        var muse = service.searchArtist(artistName, 2)
                           .thenApply(artists -> artists.findFirst())
                           .join().or(() -> fail(artistName + " not found!")).get();
         
         assertEquals(2, countRequest.getCount());
         
-        Album first = muse.getAlbums()
+        Album first = muse.getAlbums(2)
                           .thenApply(albums -> albums.findFirst())
                           .join().or(() -> fail(artistName + "album not found!")).get();
         
-        assertEquals(32, countRequest.getCount());
+        assertEquals(4, countRequest.getCount());
         assertEquals("Black Holes and Revelations", first.getName());
     }
     
@@ -139,7 +140,7 @@ public class MusicAllServiceAsyncTests {
     @Test
     public void getThirdTrackOfMuseBlackHolesAndRevelations() {
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         var artistName = "muse";
         
         Artist muse =
@@ -147,22 +148,20 @@ public class MusicAllServiceAsyncTests {
                    .thenApply(artists -> artists.findFirst())
                    .join().or(() -> fail(artistName + " not found!")).get();
         
-        Album first = muse.getAlbums()
+        Album first = muse.getAlbums(2)
                           .thenApply(albums -> albums.findFirst())
                           .join().or(() -> fail(artistName + "album not found!")).get();
         assertEquals("Black Holes and Revelations", first.getName());
         
-        Track third = first.getTracks().join().skip(2).findFirst()
-                           .or(() -> fail("track not found!")).get();
+        var third = first.getTracks().join().skip(2).findFirst().get();
+                           ;
         assertEquals(third.getName(), "Supermassive Black Hole");
         
-        assertEquals(33, countRequest.getCount());
+        assertEquals(5, countRequest.getCount());
         
     }
-    
 
-    
-    private CompletableFuture<Artist> getArtist(MusicAllServiceAsync service, String artistName) {
+    private CompletableFuture<Artist> getArtist(MusicStandServiceAsync service, String artistName) {
         var searchArtistName = artistName.replace(' ', '+');
         return service.searchArtist(searchArtistName, 10)
                       .thenApply(s ->
@@ -179,7 +178,7 @@ public class MusicAllServiceAsyncTests {
     @Test
     public void get_artists_common_to_bowie_and_ferry_in_parallel() {
         CountAsyncRequest countRequest = new CountAsyncRequest(new HttpAsyncRequest());
-        MusicAllServiceAsync service = new MusicAllServiceAsync(new LastfmWebApiAsync(countRequest));
+        MusicStandServiceAsync service = new MusicStandServiceAsync(new LastFmWebApiAsync(countRequest));
         
         
         logger.info("start get_artists_common_to_bowie_and_ferry");
@@ -200,8 +199,8 @@ public class MusicAllServiceAsyncTests {
         
         
         long endTime = System.currentTimeMillis();
-        assertTrue((endTime-startTime) < 1500);
-        assertTrue(similar.stream().distinct().count() != similar.size());
+        assertTrue((endTime-startTime) < 1300);
+        assertTrue(similar.size() == 10);
         System.out.println(similar);
         logger.info("end get_artists_common_to_bowie_and_ferry");
     }

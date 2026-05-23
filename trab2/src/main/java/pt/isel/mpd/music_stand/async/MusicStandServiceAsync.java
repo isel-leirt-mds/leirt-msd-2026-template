@@ -25,7 +25,7 @@ public class MusicStandServiceAsync {
 
     /**
      * Todas as páginas deverão ser obtidas em paralelo
-     * usando as  thenCombine ou  allOf dos CompletableFuture
+     * usando thenCombine ou  allOf dos CompletableFuture
      * @param name   nome dos artistas a pesquisar
      * @param nPages total de páginas a obter
      * @return

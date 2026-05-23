@@ -37,7 +37,7 @@ public class MusicStandQueriesTests {
     }
 
     @Test
-    public void getArtistNamedPinkWithRockGenreTests() {
+    public void getArtistsNamedPinkWithRockGenreTests() {
         var countRequest = new CountAsyncRequest(
                 new HttpAsyncRequest()
         );

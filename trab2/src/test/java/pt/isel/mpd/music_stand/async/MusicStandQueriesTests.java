@@ -83,8 +83,9 @@ public class MusicStandQueriesTests {
                 service,
                 "Leonard",
                 "Dark",
-                nPages).join();
+                nPages).join().toList();
 
-        albums.forEach(IO::println);
+        assertEquals(86,countRequest.getCount());
+        assertEquals(8, albums.size());
     }
 }
